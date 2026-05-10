@@ -43,7 +43,7 @@ export default class AppointmentBooking extends LightningElement {
         const endHour = 17; // 5 PM
         
         for (let hour = startHour; hour < endHour; hour++) {
-            for (let minute = 0; minute < 60; minute += 30) {
+            for (let minute = 0; minute < 60; minute += 15) {
                 const time = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
                 const displayTime = this.formatTime(hour, minute);
                 slots.push({ label: displayTime, value: time });
@@ -160,7 +160,8 @@ export default class AppointmentBooking extends LightningElement {
                     new ShowToastEvent({
                         title: 'Success',
                         message: 'Appointment has been booked successfully',
-                        variant: 'success'
+                        variant: 'success',
+                        mode: 'dismissable'
                     })
                 );
                 
@@ -171,13 +172,16 @@ export default class AppointmentBooking extends LightningElement {
             })
             .catch(error => {
                 this.isLoading = false;
-                this.showError('Error booking appointment: ' + this.getErrorMessage(error));
+                const errorMessage = this.getErrorMessage(error);
+                this.showError(errorMessage);
                 
+                // Show detailed toast notification with the actual error
                 this.dispatchEvent(
                     new ShowToastEvent({
-                        title: 'Error',
-                        message: 'Failed to book appointment',
-                        variant: 'error'
+                        title: 'Booking Failed',
+                        message: errorMessage,
+                        variant: 'error',
+                        mode: 'sticky'
                     })
                 );
             });
@@ -238,11 +242,53 @@ export default class AppointmentBooking extends LightningElement {
     }
 
     getErrorMessage(error) {
-        if (error.body && error.body.message) {
-            return error.body.message;
-        } else if (error.message) {
-            return error.message;
+        let errorMessage = '';
+        
+        // Handle different error structures
+        if (error.body) {
+            // DML exception with field errors
+            if (error.body.output && error.body.output.fieldErrors) {
+                const fieldErrors = error.body.output.fieldErrors;
+                const errorMessages = [];
+                Object.keys(fieldErrors).forEach(field => {
+                    fieldErrors[field].forEach(err => {
+                        errorMessages.push(err.message);
+                    });
+                });
+                if (errorMessages.length > 0) {
+                    errorMessage = errorMessages.join(' ');
+                }
+            }
+            // Standard error message
+            if (!errorMessage && error.body.message) {
+                errorMessage = error.body.message;
+            }
+            // Page level errors
+            if (!errorMessage && error.body.pageErrors && error.body.pageErrors.length > 0) {
+                errorMessage = error.body.pageErrors.map(e => e.message).join(' ');
+            }
         }
-        return 'Unknown error occurred';
+        
+        // Fallback to error.message
+        if (!errorMessage && error.message) {
+            errorMessage = error.message;
+        }
+        
+        // Clean up the error message - remove system information
+        if (errorMessage) {
+            // Remove "Error booking appointment: " prefix if present
+            errorMessage = errorMessage.replace(/^Error booking appointment:\s*/i, '');
+            
+            // Remove "Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, "
+            errorMessage = errorMessage.replace(/Insert failed\.\s*First exception on row \d+;\s*first error:\s*[A-Z_]+,\s*/i, '');
+            
+            // Remove trailing ": []" or similar patterns
+            errorMessage = errorMessage.replace(/:\s*\[\]?\s*$/i, '');
+            
+            // Trim any extra whitespace
+            errorMessage = errorMessage.trim();
+        }
+        
+        return errorMessage || 'An unexpected error occurred. Please try again.';
     }
 }
