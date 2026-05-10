@@ -1,0 +1,194 @@
+/* Container Styling */
+.appointment-form {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* Form Element Styling */
+.slds-form-element__label {
+    font-weight: 600;
+    font-size: 0.875rem;
+    color: #3e3e3c;
+    margin-bottom: 0.5rem;
+}
+
+.slds-required {
+    color: #c23934;
+}
+
+/* Doctor Details Box */
+.doctor-details {
+    background: linear-gradient(135deg, #f8f4ff 0%, #f0e6ff 100%);
+    border: 1px solid #d4c5f9;
+    border-radius: 0.5rem;
+    padding: 1rem;
+}
+
+.detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.detail-label {
+    font-size: 0.75rem;
+    color: #706e6b;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.detail-value {
+    font-size: 0.95rem;
+    color: #3e3e3c;
+    font-weight: 600;
+}
+
+/* Message Boxes */
+.slds-theme_error {
+    background-color: #fef5f5;
+    border: 1px solid #c23934;
+    border-radius: 0.375rem;
+    padding: 0.75rem;
+    color: #c23934;
+    display: flex;
+    align-items: center;
+}
+
+.slds-theme_success {
+    background-color: #f3faf3;
+    border: 1px solid #2e844a;
+    border-radius: 0.375rem;
+    padding: 0.75rem;
+    color: #2e844a;
+    display: flex;
+    align-items: center;
+}
+
+/* Button Container */
+.button-container {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    padding-top: 1rem;
+    border-top: 1px solid #e5e5e5;
+}
+
+/* Custom Button Base Styling */
+.custom-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 2rem;
+    border: none;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 180px;
+    position: relative;
+    overflow: hidden;
+}
+
+.custom-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Primary Button - Light Purple */
+.custom-button-primary {
+    background: linear-gradient(135deg, #d4c5f9 0%, #c8b6ff 100%);
+    color: #3e3e3c;
+    box-shadow: 0 2px 4px rgba(167, 139, 250, 0.3);
+}
+
+.custom-button-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(139, 92, 246, 0.4);
+}
+
+.custom-button-primary:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(139, 92, 246, 0.3);
+}
+
+/* Secondary Button - Light Purple */
+.custom-button-secondary {
+    background: #ffffff;
+    color: #8b5cf6;
+    border: 2px solid #d4c5f9;
+    box-shadow: 0 2px 4px rgba(167, 139, 250, 0.2);
+}
+
+.custom-button-secondary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #d4c5f9 0%, #c8b6ff 100%);
+    border-color: #a78bfa;
+    color: #3e3e3c;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(167, 139, 250, 0.3);
+}
+
+.custom-button-secondary:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(167, 139, 250, 0.2);
+}
+
+/* Button Icon */
+.button-icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .button-container {
+        flex-direction: column;
+    }
+    
+    .custom-button {
+        width: 100%;
+    }
+    
+    .appointment-form {
+        padding: 0.5rem;
+    }
+}
+
+/* Input Focus Styling */
+lightning-combobox,
+lightning-input,
+lightning-textarea {
+    --slds-c-input-color-border-focus: #a78bfa;
+    --slds-c-input-shadow-focus: 0 0 3px rgba(167, 139, 250, 0.5);
+}
+
+/* Card Title Enhancement */
+lightning-card {
+    --slds-c-card-heading-font-weight: 700;
+}
+
+/* Loading State */
+.custom-button lightning-spinner {
+    margin-right: 0.5rem;
+}
+
+/* Animation for button hover effect */
+@keyframes pulse {
+    0% {
+        box-shadow: 0 4px 8px rgba(139, 92, 246, 0.4);
+    }
+    50% {
+        box-shadow: 0 4px 12px rgba(139, 92, 246, 0.6);
+    }
+    100% {
+        box-shadow: 0 4px 8px rgba(139, 92, 246, 0.4);
+    }
+}
+
+.custom-button-primary:hover:not(:disabled) {
+    animation: pulse 2s infinite;
+}

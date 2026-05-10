@@ -1,0 +1,176 @@
+<template>
+    <lightning-card title="Book Appointment" icon-name="standard:event">
+        <div class="slds-p-around_medium">
+            <!-- Error/Success Messages -->
+            <template if:true={errorMessage}>
+                <div class="slds-box slds-theme_error slds-m-bottom_medium">
+                    <lightning-icon icon-name="utility:error" size="small" class="slds-m-right_x-small"></lightning-icon>
+                    {errorMessage}
+                </div>
+            </template>
+            
+            <template if:true={successMessage}>
+                <div class="slds-box slds-theme_success slds-m-bottom_medium">
+                    <lightning-icon icon-name="utility:success" size="small" class="slds-m-right_x-small"></lightning-icon>
+                    {successMessage}
+                </div>
+            </template>
+
+            <!-- Appointment Form -->
+            <div class="appointment-form">
+                <!-- Patient Selection -->
+                <div class="slds-form-element slds-m-bottom_medium">
+                    <label class="slds-form-element__label" for="patient-select">
+                        <abbr class="slds-required" title="required">*</abbr>
+                        Select Patient
+                    </label>
+                    <div class="slds-form-element__control">
+                        <lightning-combobox
+                            name="patient"
+                            label=""
+                            value={selectedPatientId}
+                            placeholder="Choose a patient"
+                            options={patientOptions}
+                            onchange={handlePatientChange}
+                            required
+                            variant="label-hidden">
+                        </lightning-combobox>
+                    </div>
+                </div>
+
+                <!-- Doctor Selection -->
+                <div class="slds-form-element slds-m-bottom_medium">
+                    <label class="slds-form-element__label" for="doctor-select">
+                        <abbr class="slds-required" title="required">*</abbr>
+                        Select Doctor
+                    </label>
+                    <div class="slds-form-element__control">
+                        <lightning-combobox
+                            name="doctor"
+                            label=""
+                            value={selectedDoctorId}
+                            placeholder="Choose a doctor"
+                            options={doctorOptions}
+                            onchange={handleDoctorChange}
+                            required
+                            variant="label-hidden">
+                        </lightning-combobox>
+                    </div>
+                </div>
+
+                <!-- Doctor Details Display -->
+                <template if:true={showDoctorDetails}>
+                    <div class="doctor-details slds-box slds-m-bottom_medium">
+                        <div class="slds-grid slds-wrap">
+                            <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                                <div class="detail-item">
+                                    <span class="detail-label">Specialization:</span>
+                                    <span class="detail-value">{selectedDoctorDetails.specialization}</span>
+                                </div>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                                <div class="detail-item">
+                                    <span class="detail-label">Experience:</span>
+                                    <span class="detail-value">{selectedDoctorDetails.experience} years</span>
+                                </div>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                                <div class="detail-item">
+                                    <span class="detail-label">Fees:</span>
+                                    <span class="detail-value">${selectedDoctorDetails.fees}</span>
+                                </div>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                                <div class="detail-item">
+                                    <span class="detail-label">Availability:</span>
+                                    <span class="detail-value">{selectedDoctorDetails.availability}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Appointment Date -->
+                <div class="slds-form-element slds-m-bottom_medium">
+                    <label class="slds-form-element__label" for="appointment-date">
+                        <abbr class="slds-required" title="required">*</abbr>
+                        Appointment Date
+                    </label>
+                    <div class="slds-form-element__control">
+                        <lightning-input
+                            type="date"
+                            name="appointmentDate"
+                            value={appointmentDate}
+                            onchange={handleDateChange}
+                            min={minDate}
+                            required
+                            variant="label-hidden">
+                        </lightning-input>
+                    </div>
+                </div>
+
+                <!-- Appointment Time -->
+                <div class="slds-form-element slds-m-bottom_medium">
+                    <label class="slds-form-element__label" for="appointment-time">
+                        <abbr class="slds-required" title="required">*</abbr>
+                        Appointment Time
+                    </label>
+                    <div class="slds-form-element__control">
+                        <lightning-combobox
+                            name="appointmentTime"
+                            label=""
+                            value={appointmentTime}
+                            placeholder="Select time slot"
+                            options={timeSlotOptions}
+                            onchange={handleTimeChange}
+                            required
+                            variant="label-hidden">
+                        </lightning-combobox>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="slds-form-element slds-m-bottom_medium">
+                    <label class="slds-form-element__label" for="notes">
+                        Notes (Optional)
+                    </label>
+                    <div class="slds-form-element__control">
+                        <lightning-textarea
+                            name="notes"
+                            value={notes}
+                            onchange={handleNotesChange}
+                            placeholder="Any additional notes or symptoms..."
+                            max-length="500"
+                            variant="label-hidden">
+                        </lightning-textarea>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="button-container slds-m-top_large">
+                    <button 
+                        class="custom-button custom-button-primary"
+                        onclick={handleBookAppointment}
+                        disabled={isLoading}>
+                        <template if:false={isLoading}>
+                            <lightning-icon icon-name="utility:check" size="x-small" class="button-icon"></lightning-icon>
+                            Book Appointment
+                        </template>
+                        <template if:true={isLoading}>
+                            <lightning-spinner alternative-text="Booking..." size="small"></lightning-spinner>
+                            Processing...
+                        </template>
+                    </button>
+                    
+                    <button 
+                        class="custom-button custom-button-secondary"
+                        onclick={handleReset}
+                        disabled={isLoading}>
+                        <lightning-icon icon-name="utility:refresh" size="x-small" class="button-icon"></lightning-icon>
+                        Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+    </lightning-card>
+</template>
